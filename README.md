@@ -12,6 +12,14 @@ This is a personal desktop application. There are no accounts, subscriptions, pa
 
 ---
 
+## Live demo
+
+A static demo of the studio UI runs on Vercel: <https://productpilot-ai-zeta.vercel.app>
+
+The demo has no server. Its `/api` calls are answered from committed JSON in `demo/mock/`, so it only shows the interface; upload and generation run in the local app. Rebuild it with `node scripts/build-demo.js`. The Vercel project uses `demo` as its root directory.
+
+---
+
 ## What it does
 
 | Area | Details |
