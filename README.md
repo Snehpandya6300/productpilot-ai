@@ -20,7 +20,49 @@ The demo has no server. Its `/api` calls are answered from committed JSON in `de
 
 ---
 
-## Host it for other people (shared studio)
+## Host on a free always-on server
+
+Oracle Cloud's "Always Free" plan gives a small virtual machine with no time
+limit. SQLite and the images stay on that machine's own disk, so the studio runs
+exactly as it does on your PC, and the link stays the same while your PC is off.
+
+1. Make an Oracle Cloud account. Oracle asks for a card to prove who you are. The
+   Always Free parts are not charged.
+2. Create a compute instance:
+   - Image: Ubuntu 24.04.
+   - Shape: `VM.Standard.A1.Flex` (Arm), 1 OCPU and 6 GB is enough. The AMD
+     micro shape (1 GB memory) also works, but it is slow.
+   - Add a public IPv4 address and keep the SSH key it gives you.
+3. Open the web ports: Networking → your VCN → Subnets → the public subnet →
+   Security Lists → Default → **Add Ingress Rule**. Add TCP 80 and TCP 443 from
+   `0.0.0.0/0`.
+4. Connect and run the setup:
+
+   ```bash
+   ssh -i key.pem ubuntu@<your-ip>
+   sudo apt-get update && sudo apt-get install -y git
+   git clone https://github.com/Snehpandya6300/productpilot-ai.git
+   sudo bash productpilot-ai/deploy/setup.sh
+   ```
+
+   The script installs Node 24 and Caddy, starts the studio as a service, and
+   prints the link and the admin password.
+5. Open the link. Go to **Settings**, type the admin password, then paste your
+   key: switch to Cloudflare and paste the account ID and token you already use,
+   or keep OpenAI and paste that key. The key is saved in `secrets.json` on the
+   server. Visitors never see it.
+6. Update later with `sudo bash /opt/productpilot/deploy/setup.sh` (the data
+   stays). Watch the log with `journalctl -u productpilot -f`.
+
+Things to know:
+
+- Oracle may stop an Always Free machine that stays mostly idle for 7 days. Use
+  the studio now and then, or move to a paid server later.
+- One password protects the settings, not the library. Everyone can see and
+  delete projects. Send the link only to people you trust.
+- Every image is billed to your key.
+
+## Host it for other people (shared studio, paid plan)
 
 To let other people really generate images, run the full app on a host that gives
 a real disk, and keep the API key on the server. Vercel cannot do this: it has no
