@@ -50,8 +50,10 @@ app.use((req, res, next) => {
         return res.status(403).json({ error: 'Invalid origin.' });
       }
       const selfHost = (req.headers.host || '').toLowerCase();
+      // Behind a tunnel or proxy the public host arrives in x-forwarded-host.
+      const forwardedHost = (req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase();
       const local = ['localhost', '127.0.0.1', '::1'].includes(originHost.split(':')[0]);
-      if (originHost !== selfHost && !local) {
+      if (originHost !== selfHost && originHost !== forwardedHost && !local) {
         return res.status(403).json({ error: 'Cross-origin writes are blocked.' });
       }
     }
