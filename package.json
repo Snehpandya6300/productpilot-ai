@@ -1,0 +1,32 @@
+{
+  "name": "productpilot-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProductPilot AI - local AI jewellery photography studio",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "check": "node scripts/selfcheck.js",
+    "build:remover": "esbuild scripts/imgly-browser-entry.js --bundle --format=iife --platform=browser --target=chrome100 --minify --outfile=public/vendor/imgly-remover.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@imgly/background-removal": "^1.7.0",
+    "archiver": "^8.0.0",
+    "bootstrap": "^5.3.9",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "gsap": "^3.15.1",
+    "lucide": "^1.88.0",
+    "multer": "^2.5.0",
+    "openai": "^7.71.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "onnxruntime-web": "^1.21.0"
+  }
+}

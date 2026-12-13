@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProductPilot AI — Jewellery Photography Studio</title>
+  <meta name="description" content="Local AI jewellery product photography studio.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E82C35'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-shell" id="appShell">
+
+  <!-- ───────────────────────── SIDEBAR ───────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="#" data-view="studio" aria-label="ProductPilot AI studio">
+        <span class="brand-mark"><i data-lucide="aperture"></i></span>
+        <span class="brand-text">
+          <strong>ProductPilot<span>AI</span></strong>
+          <small>Jewellery studio</small>
+        </span>
+      </a>
+      <button class="icon-btn collapse-btn" id="collapseSidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <i data-lucide="panel-left-close"></i>
+      </button>
+    </div>
+
+    <button class="btn btn-accent w-100 new-project-btn" id="newProjectBtn">
+      <i data-lucide="plus"></i><span>New project</span>
+    </button>
+
+    <nav class="nav-stack" aria-label="Main navigation">
+      <span class="nav-label">Workspace</span>
+      <a class="nav-item" href="#studio" data-view="studio"><i data-lucide="wand-sparkles"></i><span>AI Studio</span></a>
+      <a class="nav-item" href="#products" data-view="products"><i data-lucide="gem"></i><span>My Products</span></a>
+      <a class="nav-item" href="#generated" data-view="generated"><i data-lucide="images"></i><span>Generated Images</span></a>
+      <span class="nav-label">Library</span>
+      <a class="nav-item" href="#projects" data-view="projects"><i data-lucide="folder-open"></i><span>Projects</span></a>
+      <a class="nav-item" href="#history" data-view="history"><i data-lucide="history"></i><span>History</span></a>
+      <a class="nav-item" href="#settings" data-view="settings"><i data-lucide="settings-2"></i><span>Settings</span></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="status-row" id="storageStatus" type="button" data-view="settings">
+        <i data-lucide="hard-drive"></i>
+        <span class="status-copy"><strong>Local storage</strong><small id="storageStatusText">Checking…</small></span>
+        <span class="status-dot" id="storageDot"></span>
+      </button>
+      <button class="status-row" id="apiStatus" type="button" data-view="settings">
+        <i data-lucide="plug-zap"></i>
+        <span class="status-copy"><strong>Image provider</strong><small id="apiStatusText">Checking…</small></span>
+        <span class="status-dot" id="apiDot"></span>
+      </button>
+      <div class="version-row">
+        <span>ProductPilot AI</span>
+        <span id="appVersion">v1.0.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ───────────────────────── MAIN ───────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="mobileSidebarBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="project-identity">
+          <span class="eyebrow" id="topEyebrow">Studio</span>
+          <button class="project-title" id="projectTitleBtn" title="Rename project">
+            <span id="projectTitle">Untitled project</span>
+            <i data-lucide="pencil"></i>
+          </button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="ghost-btn" id="historyBtn"><i data-lucide="history"></i><span>History</span></button>
+        <button class="ghost-btn" id="topNewProject"><i data-lucide="plus"></i><span>New project</span></button>
+        <span class="pill" id="apiPill"><span class="dot"></span><span id="apiPillText">API</span></span>
+      </div>
+    </header>
+
+    <div class="view-container">
+
+      <!-- ═══════════════ AI STUDIO ═══════════════ -->
+      <section class="view" id="view-studio" data-view="studio">
+        <div class="studio-grid">
+          <div class="studio-canvas">
+            <div class="studio-intro">
+              <h1>Create stunning jewellery photography.</h1>
+              <p>Transform your original product images into professional commercial photography.</p>
+            </div>
+
+            <!-- Empty / upload -->
+            <div class="upload-hero" id="emptyStage">
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a product photograph">
+                <div class="dz-corner tl"></div><div class="dz-corner tr"></div>
+                <div class="dz-corner bl"></div><div class="dz-corner br"></div>
+                <div class="dz-icon"><i data-lucide="image-plus"></i></div>
+                <h2>Drop your jewellery photograph here</h2>
+                <p>JPG, PNG or WEBP · up to <span id="maxUploadLabel">20 MB</span> · one product, sharp focus</p>
+                <button class="btn btn-accent" id="browseBtn" type="button"><i data-lucide="upload"></i>Browse files</button>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+                <small class="dz-note">Your photograph stays on this computer until you send it to your image provider for editing.</small>
+              </div>
+              <div class="upload-progress" id="uploadProgress" hidden>
+                <div class="up-row"><i data-lucide="upload-cloud"></i><span id="uploadProgressText">Uploading…</span><strong id="uploadProgressPct">0%</strong></div>
+                <div class="progress-track"><span id="uploadProgressBar"></span></div>
+              </div>
+            </div>
+
+            <!-- Loaded project -->
+            <div id="loadedStage" hidden>
+              <div class="stage-block">
+                <div class="stage-toolbar">
+                  <span class="stage-label" id="stageLabel"><i data-lucide="image"></i> Original</span>
+                  <div class="stage-tools">
+                    <button class="stage-tool" id="compareToggle" title="Compare original and result"><i data-lucide="columns-2"></i>Compare</button>
+                    <button class="stage-tool" id="fullscreenToggle" title="Large preview"><i data-lucide="maximize-2"></i></button>
+                  </div>
+                </div>
+                <div class="stage-frame" id="stageFrame">
+                  <div class="stage-media" id="stageMedia">
+                    <img id="stageImage" alt="Uploaded original jewellery photograph">
+                    <div class="compare-layer" id="compareLayer" hidden>
+                      <img id="compareImage" alt="Latest generated result">
+                      <div class="compare-divider" id="compareDivider"><span><i data-lucide="grip-vertical"></i></span></div>
+                      <span class="compare-tag left">Original</span>
+                      <span class="compare-tag right">Result</span>
+                    </div>
+                    <div class="stage-empty-result" id="stageEmptyResult">
+                      <i data-lucide="sparkles"></i>
+                      <p>Choose a style, then generate your first photograph.</p>
+                    </div>
+                  </div>
+                  <div class="generation-panel" id="generationPanel" hidden>
+                    <div class="gen-head">
+                      <span class="gen-title"><i data-lucide="loader-circle" class="spin"></i><span id="genTitle">Generating</span></span>
+                      <span class="gen-count" id="genCount"></span>
+                    </div>
+                    <ul class="gen-steps" id="genSteps"></ul>
+                    <p class="gen-message" id="genMessage"></p>
+                    <div class="gen-error" id="genError" hidden>
+                      <strong id="genErrorTitle"></strong>
+                      <p id="genErrorHint"></p>
+                      <button class="btn btn-dark btn-sm" id="genRetry"><i data-lucide="rotate-ccw"></i>Retry</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="stage-meta">
+                  <div class="meta-chips">
+                    <span class="chip" id="metaName">—</span>
+                    <span class="chip" id="metaDims">—</span>
+                    <span class="chip" id="metaSize">—</span>
+                  </div>
+                  <div class="meta-actions">
+                    <button class="link-btn" id="replaceImageBtn"><i data-lucide="refresh-cw"></i>Replace</button>
+                    <button class="link-btn danger" id="removeImageBtn"><i data-lucide="trash-2"></i>Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Preservation workflow -->
+              <div class="preservation" id="preservationPanel" hidden>
+                <div class="preserve-head">
+                  <div>
+                    <h3><i data-lucide="shield-check"></i> Original product preservation</h3>
+                    <p>Your cutout keeps the exact original pixels. Only the background is AI-generated.</p>
+                  </div>
+                  <span class="preserve-badge">Pixel-preserving</span>
+                </div>
+                <div class="preserve-steps">
+                  <div class="preserve-step" id="preserveStepCutout" data-step="1">
+                    <div class="step-head"><span class="step-no">1</span><div><h4>Remove background</h4><p>Runs offline in this browser — no upload.</p></div></div>
+                    <button class="btn btn-dark btn-sm" id="cutoutBtn"><i data-lucide="scissors"></i>Remove background</button>
+                    <div class="cutout-preview" id="cutoutPreview" hidden>
+                      <img id="cutoutImage" alt="Product cutout with transparent background">
+                      <div class="cutout-info">
+                        <span class="ok-tag"><i data-lucide="check"></i>Cutout ready</span>
+                        <a class="link-btn" id="downloadCutoutBtn" href="#" download><i data-lucide="download"></i>Download cutout</a>
+                        <label class="approve-row"><input type="checkbox" id="approveCutout"> I checked the edges and approve this cutout</label>
+                        <p class="hint">Fine chains, transparent stones and prongs may need manual clean-up in an image editor. The cutout PNG is saved in your storage folder. The segmentation model (~40 MB) downloads once on first use.</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="preserve-step" id="preserveStepBackground" data-step="2">
+                    <div class="step-head"><span class="step-no">2</span><div><h4>Generate background</h4><p>An empty set plate — the prompt never asks for the product.</p></div></div>
+                    <div class="bg-actions">
+                      <button class="btn btn-dark btn-sm" id="backgroundBtn"><i data-lucide="image"></i>Generate background</button>
+                      <button class="btn btn-outline-dark btn-sm" id="whiteBackgroundBtn"><i data-lucide="square"></i>White background</button>
+                    </div>
+                    <div class="bg-preview" id="bgPreview" hidden>
+                      <div class="bg-list" id="bgList"></div>
+                    </div>
+                  </div>
+                  <div class="preserve-step" id="preserveStepCompose" data-step="3">
+                    <div class="step-head"><span class="step-no">3</span><div><h4>Compose &amp; export</h4><p>Sharp places the untouched cutout on the plate.</p></div></div>
+                    <div class="compose-controls">
+                      <label class="slider-row"><span>Product size</span><input type="range" id="composeScale" min="30" max="95" value="72"><em id="composeScaleVal">72%</em></label>
+                      <label class="slider-row"><span>Horizontal</span><input type="range" id="composeX" min="-30" max="30" value="0"><em id="composeXVal">0</em></label>
+                      <label class="slider-row"><span>Vertical</span><input type="range" id="composeY" min="-30" max="30" value="0"><em id="composeYVal">0</em></label>
+                      <label class="check-row"><input type="checkbox" id="composeShadow" checked> Add contact shadow</label>
+                      <label class="slider-row" id="shadowStrengthRow"><span>Shadow strength</span><input type="range" id="composeShadowStrength" min="5" max="90" value="45"><em id="composeShadowStrengthVal">45%</em></label>
+                    </div>
+                    <button class="btn btn-accent btn-sm" id="composeBtn"><i data-lucide="layers"></i>Compose image</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Results -->
+              <div class="results-section" id="resultsSection">
+                <div class="section-head">
+                  <div>
+                    <h2>Generated photographs <span class="count-badge" id="resultsCount">0</span></h2>
+                    <p>Click any image for a large preview and before/after comparison.</p>
+                  </div>
+                  <div class="section-actions">
+                    <button class="ghost-btn sm" id="downloadAllBtn"><i data-lucide="archive"></i>Download all</button>
+                  </div>
+                </div>
+                <div class="results-grid" id="resultsGrid"></div>
+                <div class="empty-inline" id="resultsEmpty">
+                  <i data-lucide="sparkles"></i>
+                  <p>No photographs yet. Generation results appear here.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Generate bar -->
+            <div class="generate-bar" id="generateBar">
+              <div class="mode-switch" role="group" aria-label="Generation mode">
+                <button class="mode-option active" data-mode="studio">
+                  <i data-lucide="wand-sparkles"></i>
+                  <span><strong>AI studio edit</strong><small>Fastest · model rebuilds the scene</small></span>
+                </button>
+                <button class="mode-option" data-mode="preservation">
+                  <i data-lucide="shield-check"></i>
+                  <span><strong>Product preservation</strong><small>Original pixels kept · composited</small></span>
+                </button>
+              </div>
+              <div class="generate-actions">
+                <span class="gen-hint" id="generateHint">Attach a photograph to start.</span>
+                <button class="btn btn-accent btn-generate" id="generateBtn" disabled>
+                  <i data-lucide="sparkles"></i><span id="generateBtnText">Generate photograph</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═════════ SETTINGS PANEL ═════════ -->
+          <aside class="settings-panel" id="settingsPanel">
+            <div class="panel-head">
+              <h2>Studio settings</h2>
+              <button class="link-btn" id="resetPresetBtn" title="Reset to defaults"><i data-lucide="rotate-ccw"></i></button>
+            </div>
+            <div class="panel-scroll">
+              <section class="panel-section">
+                <h3>Photography style</h3>
+                <div class="style-grid" id="styleGrid"></div>
+              </section>
+
+              <section class="panel-section">
+                <h3>Product</h3>
+                <div class="field">
+                  <label for="setCategory">Category</label>
+                  <select id="setCategory" class="form-select"></select>
+                </div>
+                <div class="field">
+                  <label for="setMaterial">Material</label>
+                  <select id="setMaterial" class="form-select"></select>
+                  <small class="hint">Prompt guidance only — the AI cannot verify real material.</small>
+                </div>
+                <div class="field">
+                  <label for="setNotes">Product notes <span>optional</span></label>
+                  <textarea id="setNotes" class="form-control" rows="2" placeholder="Single 1ct round stone, size 14 band, engraved inner shank…"></textarea>
+                </div>
+              </section>
+
+              <section class="panel-section">
+                <h3>Scene</h3>
+                <div class="field">
+                  <label for="setBackground">Background</label>
+                  <select id="setBackground" class="form-select"></select>
+                </div>
+                <div class="field">
+                  <label for="setLighting">Lighting</label>
+                  <select id="setLighting" class="form-select"></select>
+                </div>
+                <div class="field">
+                  <label for="setComposition">Camera &amp; composition</label>
+                  <select id="setComposition" class="form-select"></select>
+                </div>
+              </section>
+
+              <section class="panel-section">
+                <h3>Aspect ratio</h3>
+                <div class="ratio-grid" id="ratioGrid"></div>
+              </section>
+
+              <section class="panel-section">
+                <h3>Output</h3>
+                <div class="field">
+                  <label>Format</label>
+                  <div class="seg" id="formatSeg">
+                    <button data-value="png" class="active">PNG</button>
+                    <button data-value="jpeg">JPEG</button>
+                    <button data-value="webp">WEBP</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="setQuality">Quality</label>
+                  <select id="setQuality" class="form-select">
+                    <option value="low">Low — fast draft</option>
+                    <option value="medium">Medium — balanced</option>
+                    <option value="high">High — final assets</option>
+                    <option value="xhigh">Extra high</option>
+                    <option value="max">Max</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Variations</label>
+                  <div class="seg" id="variationSeg">
+                    <button data-value="1" class="active">1</button>
+                    <button data-value="2">2</button>
+                    <button data-value="3">3</button>
+                    <button data-value="4">4</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel-section">
+                <h3>Creative direction <span>optional</span></h3>
+                <textarea id="setInstructions" class="form-control" rows="3" placeholder="Place the ring on premium cream marble with soft sunlight from the left…"></textarea>
+                <button class="btn btn-dark btn-sm w-100 mt-2" id="enhanceBtn"><i data-lucide="sparkles"></i>Improve with AI</button>
+                <small class="hint">Uses the assistant model from Settings to rewrite this direction. Review and edit the result — it only affects the photo once you generate.</small>
+              </section>
+
+              <div class="preserve-note">
+                <i data-lucide="info"></i>
+                <p><strong>About accuracy.</strong> AI photography can subtly alter fine details. Preservation mode composites your untouched cutout pixels onto an AI background instead.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ═══════════════ MY PRODUCTS ═══════════════ -->
+      <section class="view" id="view-products" data-view="products" hidden>
+        <div class="library-head">
+          <div>
+            <h1>My products</h1>
+            <p>Every uploaded original photograph, kept untouched in your local storage.</p>
+          </div>
+          <button class="btn btn-accent" data-action="new-project"><i data-lucide="plus"></i>New project</button>
+        </div>
+        <div class="library-grid" id="productsGrid"></div>
+        <div class="empty-state" id="productsEmpty" hidden>
+          <i data-lucide="gem"></i>
+          <h3>No products yet</h3>
+          <p>Upload a jewellery photograph in the AI Studio to create your first project.</p>
+          <button class="btn btn-accent" data-action="goto-studio"><i data-lucide="arrow-right"></i>Open AI Studio</button>
+        </div>
+      </section>
+
+      <!-- ═══════════════ GENERATED ═══════════════ -->
+      <section class="view" id="view-generated" data-view="generated" hidden>
+        <div class="library-head">
+          <div>
+            <h1>Generated images</h1>
+            <p><span id="generatedCount">0</span> AI photographs across all projects.</p>
+          </div>
+          <div class="library-tools">
+            <div class="seg" id="generatedFilter">
+              <button data-value="photo" class="active">Photographs</button>
+              <button data-value="background">Backgrounds</button>
+            </div>
+          </div>
+        </div>
+        <div class="masonry" id="generatedGrid"></div>
+        <div class="empty-state" id="generatedEmpty" hidden>
+          <i data-lucide="images"></i>
+          <h3>Nothing generated yet</h3>
+          <p>Your AI photographs appear here the moment they are saved.</p>
+          <button class="btn btn-accent" data-action="goto-studio"><i data-lucide="wand-sparkles"></i>Start creating</button>
+        </div>
+      </section>
+
+      <!-- ═══════════════ PROJECTS ═══════════════ -->
+      <section class="view" id="view-projects" data-view="projects" hidden>
+        <div class="library-head">
+          <div>
+            <h1>Projects</h1>
+            <p>Reopen any shoot with its settings and full generation history.</p>
+          </div>
+          <div class="library-tools">
+            <div class="search-field"><i data-lucide="search"></i><input id="projectSearch" type="search" placeholder="Search projects…"></div>
+            <button class="btn btn-accent" data-action="new-project"><i data-lucide="plus"></i>New project</button>
+          </div>
+        </div>
+        <div class="project-table" id="projectsTable"></div>
+        <div class="empty-state" id="projectsEmpty" hidden>
+          <i data-lucide="folder-open"></i>
+          <h3>No projects yet</h3>
+          <p>Projects hold your original photo, selected preset and every generated image.</p>
+        </div>
+      </section>
+
+      <!-- ═══════════════ HISTORY ═══════════════ -->
+      <section class="view" id="view-history" data-view="history" hidden>
+        <div class="library-head">
+          <div>
+            <h1>History</h1>
+            <p>Everything generated or changed on this computer.</p>
+          </div>
+          <div class="stats-row" id="historyStats"></div>
+        </div>
+        <div class="timeline" id="historyList"></div>
+        <div class="empty-state" id="historyEmpty" hidden>
+          <i data-lucide="history"></i>
+          <h3>Nothing here yet</h3>
+          <p>Generation and project events are recorded automatically.</p>
+        </div>
+      </section>
+
+      <!-- ═══════════════ SETTINGS ═══════════════ -->
+      <section class="view" id="view-settings" data-view="settings" hidden>
+        <div class="library-head">
+          <div>
+            <h1>Settings</h1>
+            <p>Local configuration. Nothing is synced to a cloud account.</p>
+          </div>
+        </div>
+
+        <div class="settings-layout">
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <h2><i data-lucide="key-round"></i>Image provider</h2>
+              <span class="pill" id="apiPillSettings"><span class="dot"></span><span id="apiPillSettingsText">Not configured</span></span>
+            </div>
+            <p class="settings-desc">Two ways to make images: any OpenAI-compatible <strong>images</strong> API, or Cloudflare Workers AI, whose free tier gives 10,000 neurons a day (about 170 FLUX images) with no card. Text-only hosts such as 100milionseek.top cannot make images. Credentials are stored only in the backend <code>.env</code> file.</p>
+            <div class="field">
+              <label for="cfgImageProvider">Provider</label>
+              <select class="form-select" id="cfgImageProvider">
+                <option value="openai">OpenAI-compatible images API (paid key)</option>
+                <option value="cloudflare">Cloudflare Workers AI — free tier</option>
+              </select>
+              <small class="hint" id="providerHint">Cloudflare can create background plates but cannot edit an existing photograph — use Product preservation with it.</small>
+            </div>
+            <div id="openaiProviderFields">
+            <div class="field">
+              <label for="cfgImageBase">Base URL</label>
+              <input class="form-control" id="cfgImageBase" spellcheck="false" placeholder="https://api.openai.com/v1">
+              <small class="hint">Include the version path, for example <code>/v1</code>.</small>
+            </div>
+            <div class="field">
+              <label for="cfgApiKey">API key</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="cfgApiKey" placeholder="Paste the image provider key" autocomplete="off" spellcheck="false">
+                <button class="btn btn-dark" id="saveKeyBtn">Save key</button>
+              </div>
+              <small class="hint" id="keyHint">No key saved yet.</small>
+            </div>
+            <div class="field">
+              <label for="cfgModel">Image model</label>
+              <input class="form-control" id="cfgModel" list="modelList" spellcheck="false">
+              <datalist id="modelList"></datalist>
+              <small class="hint">Type the model ID your provider lists for images. The app only sends parameters this model accepts and crops/resizes locally for other ratios.</small>
+            </div>
+            </div>
+            <div id="cloudflareProviderFields" hidden>
+              <div class="field">
+                <label for="cfgCfAccount">Cloudflare account ID</label>
+                <input class="form-control" id="cfgCfAccount" spellcheck="false" placeholder="32-character account ID">
+                <small class="hint">dash.cloudflare.com → Workers AI → Use REST API.</small>
+              </div>
+              <div class="field">
+                <label for="cfgCfToken">Cloudflare API token</label>
+                <div class="input-group">
+                  <input type="password" class="form-control" id="cfgCfToken" placeholder="Paste the Workers AI API token" autocomplete="off" spellcheck="false">
+                  <button class="btn btn-dark" id="saveCfTokenBtn">Save token</button>
+                </div>
+                <small class="hint" id="cfTokenHint">No token saved yet. Stored as CLOUDFLARE_API_TOKEN in .env.</small>
+              </div>
+              <div class="field">
+                <label for="cfgCfModel">Image model</label>
+                <input class="form-control" id="cfgCfModel" spellcheck="false" placeholder="@cf/black-forest-labs/flux-1-schnell">
+                <small class="hint">FLUX.1 schnell costs about 58 neurons per 1024×1024 image at 4 steps.</small>
+              </div>
+            </div>
+            <div class="settings-actions">
+              <button class="btn btn-outline-dark" id="saveImageProviderBtn"><i data-lucide="check"></i>Save provider</button>
+              <button class="btn btn-outline-dark" id="testApiBtn"><i data-lucide="plug-zap"></i>Test connection</button>
+              <span class="test-result" id="testApiResult"></span>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <h2><i data-lucide="sparkles"></i>AI prompt assistant</h2>
+              <span class="pill" id="assistantPill"><span class="dot"></span><span id="assistantPillText">Not configured</span></span>
+            </div>
+            <p class="settings-desc">Optional second model, used only by <strong>Improve with AI</strong> in the studio to rewrite your creative direction. It must be an OpenAI-compatible chat endpoint — it does not replace the image model below.</p>
+            <div class="field">
+              <label for="cfgAssistantBase">Base URL</label>
+              <input class="form-control" id="cfgAssistantBase" spellcheck="false" placeholder="https://100milionseek.top/v1">
+              <small class="hint">Include the version path, for example <code>/v1</code>.</small>
+            </div>
+            <div class="field">
+              <label for="cfgAssistantModel">Model ID</label>
+              <input class="form-control" id="cfgAssistantModel" spellcheck="false" placeholder="deepseek-v4.1-flash-free">
+            </div>
+            <div class="field">
+              <label for="cfgAssistantKey">API key</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="cfgAssistantKey" placeholder="Paste the provider key" autocomplete="off" spellcheck="false">
+                <button class="btn btn-dark" id="saveAssistantKeyBtn">Save key</button>
+              </div>
+              <small class="hint" id="assistantKeyHint">This key is stored in the backend <code>.env</code> file as <code>ASSISTANT_API_KEY</code>.</small>
+            </div>
+            <div class="settings-actions">
+              <button class="btn btn-outline-dark" id="saveAssistantBtn"><i data-lucide="check"></i>Save model</button>
+              <button class="btn btn-outline-dark" id="testAssistantBtn"><i data-lucide="plug-zap"></i>Test connection</button>
+              <span class="test-result" id="assistantResult"></span>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head"><h2><i data-lucide="sliders-horizontal"></i>Studio defaults</h2></div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="cfgDefaultStyle">Default style</label>
+                <select class="form-select" id="cfgDefaultStyle"></select>
+              </div>
+              <div class="field">
+                <label for="cfgDefaultAspect">Default aspect ratio</label>
+                <select class="form-select" id="cfgDefaultAspect"></select>
+              </div>
+              <div class="field">
+                <label for="cfgDefaultFormat">Default output format</label>
+                <select class="form-select" id="cfgDefaultFormat">
+                  <option value="png">PNG</option>
+                  <option value="jpeg">JPEG</option>
+                  <option value="webp">WEBP</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgQuality">Default quality</label>
+                <select class="form-select" id="cfgQuality">
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="xhigh">Extra high</option>
+                  <option value="max">Max</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgMaxUpload">Maximum upload size (MB)</label>
+                <input type="number" class="form-control" id="cfgMaxUpload" min="1" max="200">
+              </div>
+            </div>
+            <button class="btn btn-dark" id="saveDefaultsBtn"><i data-lucide="check"></i>Save defaults</button>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head"><h2><i data-lucide="hard-drive"></i>Local storage</h2></div>
+            <p class="settings-desc">All photographs stay on this computer. Paths can be opened in File Explorer.</p>
+            <div class="field">
+              <label for="cfgStorage">Image storage folder</label>
+              <div class="input-group">
+                <input class="form-control" id="cfgStorage" spellcheck="false">
+                <button class="btn btn-dark" id="saveStorageBtn">Use folder</button>
+              </div>
+              <small class="hint" id="storageHint">Existing images stay in their original location.</small>
+            </div>
+            <ul class="path-list" id="pathList"></ul>
+            <div class="settings-actions">
+              <button class="btn btn-outline-dark" id="clearCacheBtn"><i data-lucide="eraser"></i>Clear temporary cache</button>
+              <span class="test-result" id="clearCacheResult"></span>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head"><h2><i data-lucide="shield-check"></i>Privacy &amp; limits</h2></div>
+            <ul class="plain-list">
+              <li>The server binds to <code>127.0.0.1</code> and is not reachable from the internet.</li>
+              <li>Your original photographs are never modified or deleted automatically.</li>
+              <li>Background removal runs fully offline on this PC.</li>
+              <li>Images are transmitted only to the image provider you configure, and only when you press Generate.</li>
+              <li>No analytics, no accounts, no telemetry.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ───────────────────────── LIGHTBOX ───────────────────────── -->
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-close-lightbox></div>
+  <div class="lightbox-body">
+    <header class="lightbox-head">
+      <div>
+        <span class="eyebrow" id="lbStyle">Style</span>
+        <h2 id="lbTitle">Generated photograph</h2>
+      </div>
+      <div class="lightbox-actions">
+        <button class="stage-tool" id="lbCompare"><i data-lucide="columns-2"></i>Compare</button>
+        <button class="stage-tool" id="lbDownload"><i data-lucide="download"></i>Download</button>
+        <button class="icon-btn" data-close-lightbox aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+    </header>
+    <div class="lightbox-stage" id="lightboxStage">
+      <button class="lb-nav prev" id="lbPrev" aria-label="Previous"><i data-lucide="chevron-left"></i></button>
+      <div class="lb-media" id="lbMedia">
+        <img id="lbImage" alt="Generated photograph">
+        <div class="compare-layer" id="lbCompareLayer" hidden>
+          <img id="lbCompareImage" alt="Original photograph">
+          <div class="compare-divider" id="lbDivider"><span><i data-lucide="grip-vertical"></i></span></div>
+          <span class="compare-tag left">Result</span>
+          <span class="compare-tag right">Original</span>
+        </div>
+      </div>
+      <button class="lb-nav next" id="lbNext" aria-label="Next"><i data-lucide="chevron-right"></i></button>
+    </div>
+    <footer class="lightbox-foot">
+      <div class="lb-meta" id="lbMeta"></div>
+      <div class="lb-actions">
+        <button class="link-btn" id="lbRegenerate"><i data-lucide="rotate-ccw"></i>Use these settings</button>
+        <button class="link-btn danger" id="lbDelete"><i data-lucide="trash-2"></i>Delete image</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ───────────────────────── MODALS ───────────────────────── -->
+<div class="modal fade" id="promptModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Generation prompt</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body"><pre id="promptText" class="prompt-pre"></pre></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="renameModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Rename project</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <label class="form-label" for="renameInput">Project name</label>
+        <input class="form-control" id="renameInput" maxlength="120">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-accent" id="renameSave">Save name</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="confirmTitle">Are you sure?</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><p id="confirmText" class="mb-0"></p></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script src="/vendor/bootstrap.bundle.min.js"></script>
+<script src="/vendor/gsap.min.js"></script>
+<script src="/vendor/lucide.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/upload.js"></script>
+<script src="/js/generator.js"></script>
+<script src="/js/gallery.js"></script>
+<script src="/js/settings.js"></script>
+</body>
+</html>
