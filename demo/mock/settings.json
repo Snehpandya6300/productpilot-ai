@@ -1,0 +1,114 @@
+{
+  "settings": {
+    "model": "gpt-image-2.6-sunburst",
+    "imageBaseUrl": "https://api.openai.com/v1",
+    "imageProvider": "openai",
+    "cloudflareModel": "@cf/black-forest-labs/flux-1-schnell",
+    "cloudflareAccountId": "",
+    "quality": "medium",
+    "defaultStyle": "white-studio",
+    "defaultAspectRatio": "1:1",
+    "defaultFormat": "png",
+    "defaultCategory": "Rings",
+    "defaultMaterial": "Yellow Gold",
+    "storageRoot": "/Users/you/ProductPilot-AI/storage",
+    "maxUploadMb": 20,
+    "assistantBaseUrl": "https://100milionseek.top/v1",
+    "assistantModel": "deepseek-v4.1-flash-free"
+  },
+  "api": {
+    "configured": false,
+    "maskedKey": "",
+    "baseUrl": "https://api.openai.com/v1",
+    "defaultBaseUrl": "https://api.openai.com/v1",
+    "provider": "openai",
+    "cloudflare": {
+      "configured": false,
+      "maskedToken": "",
+      "accountId": "",
+      "model": "@cf/black-forest-labs/flux-1-schnell",
+      "defaultModel": "@cf/black-forest-labs/flux-1-schnell"
+    }
+  },
+  "assistant": {
+    "configured": false,
+    "maskedKey": "",
+    "baseUrl": "https://100milionseek.top/v1",
+    "model": "deepseek-v4.1-flash-free"
+  },
+  "models": [
+    "gpt-image-2.6-sunburst",
+    "gpt-image-2.6-flare",
+    "gpt-image-2.5-sunburst",
+    "gpt-image-2.5-flare",
+    "gpt-image-2",
+    "gpt-image-1.5"
+  ],
+  "paths": {
+    "storageRoot": "/Users/you/ProductPilot-AI/storage",
+    "originals": "/Users/you/ProductPilot-AI/storage",
+    "generated": "/Users/you/ProductPilot-AI/storage",
+    "backgrounds": "/Users/you/ProductPilot-AI/storage",
+    "cutouts": "/Users/you/ProductPilot-AI/storage",
+    "defaultStorageRoot": "/Users/you/ProductPilot-AI/storage"
+  },
+  "capabilities": {
+    "backgroundRemoval": true
+  },
+  "app": {
+    "version": "1.0.0",
+    "port": 3000,
+    "maxUploadMb": 20
+  },
+  "options": {
+    "styles": [
+      {
+        "id": "white-studio",
+        "name": "White Studio"
+      },
+      {
+        "id": "luxury-beige",
+        "name": "Luxury Beige"
+      },
+      {
+        "id": "black-velvet",
+        "name": "Black Velvet"
+      },
+      {
+        "id": "marble-studio",
+        "name": "Marble Studio"
+      },
+      {
+        "id": "floral-lifestyle",
+        "name": "Floral Lifestyle"
+      },
+      {
+        "id": "wedding-campaign",
+        "name": "Wedding Campaign"
+      },
+      {
+        "id": "macro",
+        "name": "Macro Photography"
+      },
+      {
+        "id": "model",
+        "name": "Model Photography"
+      },
+      {
+        "id": "minimal-luxury",
+        "name": "Minimal Luxury"
+      },
+      {
+        "id": "festive-campaign",
+        "name": "Festive Campaign"
+      }
+    ],
+    "aspectRatios": [
+      "1:1",
+      "4:5",
+      "3:4",
+      "9:16",
+      "16:9"
+    ]
+  }
+}
