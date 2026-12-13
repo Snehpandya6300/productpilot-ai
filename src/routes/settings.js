@@ -35,10 +35,11 @@ const { isAvailable } = require('../services/backgroundRemoval');
 
 const router = express.Router();
 
-function publicSettings() {
+function publicSettings(adminState) {
   const settings = getSettings();
   const paths = storagePaths();
   return {
+    admin: adminState || { required: false, unlocked: true },
     settings: {
       model: settings.model,
       imageBaseUrl: settings.imageBaseUrl,
@@ -103,9 +104,16 @@ function publicSettings() {
 // Resolved once per request by the async handler below.
 let awaitableAvailability = true;
 
+const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
+
+function adminStateFrom(req) {
+  if (!ADMIN_PASSWORD) return { required: false, unlocked: true };
+  return { required: true, unlocked: req.get('x-admin-password') === ADMIN_PASSWORD };
+}
+
 router.get('/settings', async (req, res) => {
   awaitableAvailability = await isAvailable();
-  res.json(publicSettings());
+  res.json(publicSettings(adminStateFrom(req)));
 });
 
 router.post('/settings', async (req, res) => {

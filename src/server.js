@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 
 const {
@@ -24,7 +25,9 @@ const settingsRoutes = require('./routes/settings');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || '127.0.0.1';
+// A host must listen on all interfaces; local desktop use stays on loopback.
+const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
+const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
 
 ensureStorage();
 db.init();
@@ -33,24 +36,46 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: false, limit: '2mb' }));
 
-// Local-only hardening: refuse cross-site writes from other origins.
+// Refuse cross-site writes: the origin must match this server's own host.
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   if (['POST', 'PATCH', 'DELETE'].includes(req.method)) {
     const origin = req.headers.origin;
     if (origin) {
+      let originHost = '';
       try {
-        const host = new URL(origin).hostname;
-        if (!['localhost', '127.0.0.1', '::1'].includes(host)) {
-          return res.status(403).json({ error: 'Cross-origin writes are blocked on this local application.' });
-        }
+        originHost = new URL(origin).host.toLowerCase();
       } catch {
         return res.status(403).json({ error: 'Invalid origin.' });
+      }
+      const selfHost = (req.headers.host || '').toLowerCase();
+      const local = ['localhost', '127.0.0.1', '::1'].includes(originHost.split(':')[0]);
+      if (originHost !== selfHost && !local) {
+        return res.status(403).json({ error: 'Cross-origin writes are blocked.' });
       }
     }
   }
   next();
+});
+
+// Admin gate: when ADMIN_PASSWORD is set, only the owner can change provider,
+// keys, storage or defaults. Everyone else can still upload and generate.
+function sameSecret(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  if (left.length !== right.length) return false;
+  return crypto.timingSafeEqual(left, right);
+}
+
+app.use('/api', (req, res, next) => {
+  if (!ADMIN_PASSWORD || req.method === 'GET' || req.method === 'HEAD') return next();
+  if (!req.path.startsWith('/settings')) return next();
+  if (sameSecret(req.get('x-admin-password') || '', ADMIN_PASSWORD)) return next();
+  res.status(401).json({
+    error: 'Admin password required. Enter it on the Settings page to change these options.',
+    adminRequired: true,
+  });
 });
 
 app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'], maxAge: 0 }));

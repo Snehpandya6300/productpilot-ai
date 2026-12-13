@@ -20,6 +20,38 @@ The demo has no server. Its `/api` calls are answered from committed JSON in `de
 
 ---
 
+## Host it for other people (shared studio)
+
+To let other people really generate images, run the full app on a host that gives
+a real disk, and keep the API key on the server. Vercel cannot do this: it has no
+permanent disk, and it stops a request that runs too long.
+
+1. Create a Render account and connect this GitHub repository.
+   `render.yaml` already describes the service: Node, plan `starter` (a disk
+   needs a paid plan, about 7 USD a month), a 1 GB disk at `/var/data`, and
+   `DATA_DIR` + `STORAGE_ROOT` pointing at it.
+   In Render choose **New → Blueprint**, pick this repository, and apply.
+2. Fill the secret values in the Render dashboard under **Environment**:
+   - `ADMIN_PASSWORD` — your admin password. Only this password can change the
+     provider, the keys, the storage folder or the defaults.
+   - `IMAGE_API_KEY` — your image provider key. Other people never see it; the
+     browser only talks to your server.
+   - Optional: `IMAGE_BASE_URL`, `OPENAI_IMAGE_MODEL`, `ASSISTANT_API_KEY`,
+     `ASSISTANT_BASE_URL`, `ASSISTANT_MODEL`.
+3. Open the Render URL. The studio works for every visitor. Open **Settings**,
+   type the admin password once, then set the model and the key and press
+   **Test connection**.
+
+Notes:
+
+- Without `ADMIN_PASSWORD` the settings stay open, and any visitor could replace your key. Always set it on a shared studio.
+- Settings saved in the browser screen are written to `data/secrets.json` on the disk, so a restart keeps them.
+- Everyone shares one library, so anyone can delete a project. Send the link only to people you trust.
+- Every image is billed to your key.
+- Free alternative: keep the app on your PC and put a free Cloudflare Tunnel in front of it. The public link works only while your PC is on. Set `ADMIN_PASSWORD` there too.
+
+---
+
 ## What it does
 
 | Area | Details |

@@ -68,6 +68,10 @@
 
   PP.api = async function (path, options = {}) {
     const opts = { ...options, headers: { ...(options.headers || {}) } };
+    try {
+      const admin = window.sessionStorage.getItem('pp.adminPassword');
+      if (admin) opts.headers['x-admin-password'] = admin;
+    } catch { /* storage blocked */ }
     if (opts.body && !(opts.body instanceof FormData) && typeof opts.body !== 'string') {
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(opts.body);

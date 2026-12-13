@@ -9,6 +9,7 @@
 
   S.renderConfig = function (data) {
     config = data;
+    S.applyAdmin(data.admin || { required: false, unlocked: true });
     const cfg = data.settings;
 
     const setVal = (sel, value) => { const el = PP.$(sel); if (el && document.activeElement !== el) el.value = value; };
@@ -113,6 +114,36 @@
     }
   };
 
+  /** Shows the admin card and locks the other cards when the owner is not signed in. */
+  S.applyAdmin = function (admin) {
+    const card = PP.$('#adminCard');
+    if (!card) return;
+    card.hidden = !admin.required;
+    if (!admin.required) return;
+
+    const locked = !admin.unlocked;
+    const pill = PP.$('#adminPill');
+    if (pill) {
+      pill.className = `pill ${locked ? 'bad' : 'ok'}`;
+      const text = PP.$('#adminPillText');
+      if (text) text.textContent = locked ? 'Locked' : 'Unlocked';
+    }
+    const loginRow = PP.$('#adminLoginRow');
+    if (loginRow) loginRow.hidden = !locked;
+    const lockRow = PP.$('#adminLockRow');
+    if (lockRow) lockRow.hidden = locked;
+    const desc = PP.$('#adminDesc');
+    if (desc) {
+      desc.textContent = locked
+        ? 'This studio is shared. Only the owner can change the image provider, the keys, the storage folder or the studio defaults. Everyone can still upload and generate.'
+        : 'You can change every setting below. Other people can still upload and generate while these are locked.';
+    }
+
+    document
+      .querySelectorAll('#view-settings .settings-card:not(#adminCard) input, #view-settings .settings-card:not(#adminCard) select, #view-settings .settings-card:not(#adminCard) button, #view-settings #resetDefaultsBtn')
+      .forEach((el) => { el.disabled = locked; });
+  };
+
   S.load = async function () {
     try {
       const data = await PP.api('/api/settings');
@@ -129,6 +160,28 @@
   };
 
   S.init = function () {
+    PP.$('#adminUnlockBtn')?.addEventListener('click', async () => {
+      const input = PP.$('#adminPassword');
+      const value = (input && input.value ? input.value : '').trim();
+      if (!value) { PP.toast('No password', 'Type the admin password first.', 'error'); return; }
+      try { window.sessionStorage.setItem('pp.adminPassword', value); } catch { /* storage blocked */ }
+      await S.load();
+      const state = (PP.state.config && PP.state.config.admin) || {};
+      if (state.required && !state.unlocked) {
+        try { window.sessionStorage.removeItem('pp.adminPassword'); } catch { /* ignore */ }
+        PP.toast('Wrong password', 'The server did not accept that admin password.', 'error');
+        return;
+      }
+      if (input) input.value = '';
+      PP.toast('Admin unlocked', 'You can now change the provider, keys and defaults.');
+    });
+
+    PP.$('#adminLockBtn')?.addEventListener('click', async () => {
+      try { window.sessionStorage.removeItem('pp.adminPassword'); } catch { /* ignore */ }
+      await S.load();
+      PP.toast('Admin locked', 'Settings are read-only until you enter the password again.');
+    });
+
     PP.$('#saveKeyBtn')?.addEventListener('click', async () => {
       const input = PP.$('#cfgApiKey');
       const key = (input.value || '').trim();

@@ -8,10 +8,29 @@ const ROOT = path.resolve(__dirname, '..');
 // .env is the single source of truth for local configuration.
 dotenv.config({ path: path.join(ROOT, '.env'), quiet: true, override: true });
 
-const DATA_DIR = path.join(ROOT, 'data');
+// DATA_DIR and STORAGE_ROOT can point at a mounted disk when the studio is
+// hosted (for example /var/data on Render). They default to this folder.
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'data');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const DB_FILE = path.join(DATA_DIR, 'productpilot.sqlite3');
-const DEFAULT_STORAGE_ROOT = path.join(ROOT, 'storage');
+const SECRETS_FILE = path.join(DATA_DIR, 'secrets.json');
+const DEFAULT_STORAGE_ROOT = process.env.STORAGE_ROOT
+  ? path.resolve(process.env.STORAGE_ROOT)
+  : path.join(ROOT, 'storage');
+
+// Keys saved from the Settings page live on the disk too, so they survive a
+// restart when .env is read-only (hosted setups).
+function loadStoredSecrets() {
+  try {
+    const stored = JSON.parse(fs.readFileSync(SECRETS_FILE, 'utf8'));
+    Object.keys(stored).forEach((name) => {
+      if (!process.env[name] && typeof stored[name] === 'string') process.env[name] = stored[name];
+    });
+  } catch {
+    /* no stored secrets */
+  }
+}
+loadStoredSecrets();
 
 const APP_VERSION = require('../package.json').version;
 
@@ -209,8 +228,23 @@ function maskedAssistantKey() {
  * Writes one value to the backend .env file only. Secrets never reach the browser.
  */
 function writeEnvValue(name, value) {
+  process.env[name] = value;
+  // Persist on the data disk first: it is the only writable place on a host.
+  try {
+    ensureDir(DATA_DIR);
+    const stored = readJson(SECRETS_FILE, {});
+    stored[name] = value;
+    fs.writeFileSync(SECRETS_FILE, JSON.stringify(stored, null, 2), { mode: 0o600 });
+  } catch (err) {
+    console.warn('[settings] could not write secrets file:', err.message);
+  }
   const file = path.join(ROOT, '.env');
-  const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  let current = '';
+  try {
+    current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  } catch {
+    current = '';
+  }
   const lines = current.split(/\r?\n/).filter((line) => line.length > 0);
   const entry = `${name}=${value}`;
   const pattern = new RegExp(`^\\s*${name}\\s*=`);
@@ -223,8 +257,12 @@ function writeEnvValue(name, value) {
     return line;
   });
   if (!replaced) next.push(entry);
-  fs.writeFileSync(file, `${next.join('\n')}\n`, 'utf8');
-  process.env[name] = value;
+  try {
+    fs.writeFileSync(file, `${next.join('\n')}\n`, 'utf8');
+  } catch (err) {
+    // A hosted folder can be read-only; the secrets file already has the value.
+    console.warn('[settings] could not write .env:', err.message);
+  }
   return true;
 }
 

@@ -432,6 +432,25 @@
         </div>
 
         <div class="settings-layout">
+          <div class="settings-card" id="adminCard" hidden style="grid-column: 1 / -1;">
+            <div class="settings-card-head">
+              <h2><i data-lucide="shield-check"></i>Admin access</h2>
+              <span class="pill" id="adminPill"><span class="dot"></span><span id="adminPillText">Locked</span></span>
+            </div>
+            <p class="settings-desc" id="adminDesc">This studio is shared. Only the owner can change the image provider, the keys, the storage folder or the studio defaults. Everyone can still upload and generate.</p>
+            <div class="field" id="adminLoginRow">
+              <label for="adminPassword">Admin password</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="adminPassword" autocomplete="current-password" spellcheck="false" placeholder="Enter the admin password">
+                <button class="btn btn-dark" id="adminUnlockBtn">Unlock</button>
+              </div>
+              <small class="hint" id="adminHint">The server checks this password. It is not stored in the browser.</small>
+            </div>
+            <div class="settings-actions" id="adminLockRow" hidden>
+              <button class="btn btn-outline-dark" id="adminLockBtn"><i data-lucide="lock"></i>Lock admin</button>
+            </div>
+          </div>
+
           <div class="settings-card">
             <div class="settings-card-head">
               <h2><i data-lucide="key-round"></i>Image provider</h2>

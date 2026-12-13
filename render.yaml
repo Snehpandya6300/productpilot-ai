@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: productpilot-ai
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # The mounted disk. Database, images and stored keys live here.
+      - key: DATA_DIR
+        value: /var/data
+      - key: STORAGE_ROOT
+        value: /var/data/storage
+      # Fill these in the Render dashboard. Keep them secret.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: IMAGE_API_KEY
+        sync: false
+      - key: IMAGE_BASE_URL
+        value: https://api.openai.com/v1
+      - key: OPENAI_IMAGE_MODEL
+        value: gpt-image-2.6-sunburst
+    disk:
+      name: productpilot-data
+      mountPath: /var/data
+      sizeGB: 1
